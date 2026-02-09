@@ -37,7 +37,7 @@ export async function syncStaffList(boardId: string, staffList: any[]) {
     const toDelete = currentStaff.filter((s: { id: number }) => !incomingIds.includes(s.id)).map((s: { id: number }) => s.id)
     
     // Transaction
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: any) => {
         // Delete missing
         if (toDelete.length > 0) {
             await tx.staff.deleteMany({
@@ -106,7 +106,7 @@ export async function saveRequirements(boardId: string, requirements: any[][]) {
         }))
     )
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: any) => {
         await tx.shiftRequirement.deleteMany({ where: { boardId } })
         
         if (flatReqs.length > 0) {
