@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+model ShiftBoard {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  staffs           Staff[]
+  shiftRequirements ShiftRequirement[]
+}
+
+// Staff information
+model Staff {
+  id        Int      @id @default(autoincrement())
+  boardId   String   // Foreign Key to ShiftBoard
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  board     ShiftBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  availabilities Availability[]
+  assignments    Assignment[]
+
+  @@index([boardId])
+}
+
+// When a staff can work
+model Availability {
+  id        Int      @id @default(autoincrement())
+  staffId   Int
+  dayOfWeek Int      // 0=Sunday, 6=Saturday
+  startTime String   // Format: "HH:mm"
+  endTime   String   // Format: "HH:mm"
+  
+  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
+
+// Required headcount per time slot
+model ShiftRequirement {
+  id        Int      @id @default(autoincrement())
+  boardId   String   // Foreign Key to ShiftBoard
+  dayOfWeek Int      // 0=Sunday
+  startTime String   // "HH:mm"
+  endTime   String   // "HH:mm"
+  requiredHeadcount Int
+
+  board     ShiftBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@index([boardId])
+}
+
+// Generated shift assignment
+model Assignment {
+  id        Int      @id @default(autoincrement())
+  staffId   Int
+  dayOfWeek Int
+  startTime String
+  endTime   String
+  date      DateTime? // Optional: specific date if needed
+
+  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+}
