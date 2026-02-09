@@ -33,8 +33,8 @@ export async function syncStaffList(boardId: string, staffList: any[]) {
     
     // IDs coming from client might be numbers (existing) or strings (new/temp)
     // We only care about matching existing numeric IDs
-    const incomingIds = staffList.filter(s => typeof s.id === 'number').map(s => s.id)
-    const toDelete = currentStaff.filter(s => !incomingIds.includes(s.id)).map(s => s.id)
+    const incomingIds = staffList.filter((s: any) => typeof s.id === 'number').map((s: any) => s.id)
+    const toDelete = currentStaff.filter((s: { id: number }) => !incomingIds.includes(s.id)).map((s: { id: number }) => s.id)
     
     // Transaction
     await prisma.$transaction(async (tx) => {
