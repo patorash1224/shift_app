@@ -1,3 +1,4 @@
+/** Trigger deploy: 1 */
 import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 import { createBoard } from "@/app/actions/scheduler";
