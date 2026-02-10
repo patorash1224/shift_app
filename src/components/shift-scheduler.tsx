@@ -368,29 +368,29 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
 
   return (
     <div className="max-w-6xl mx-auto">
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
         <h2 className="text-xl font-bold">シフトボード</h2>
-        <Button variant="outline" size="sm" onClick={copyUrl}>
+        <Button variant="outline" size="sm" onClick={copyUrl} className="w-full sm:w-auto">
             <Share2 className="mr-2 h-4 w-4" /> このボードを共有
         </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-6">
-        <TabsList className="grid w-full grid-cols-3 h-12">
-          <TabsTrigger value="staff" className="text-lg">従業員登録</TabsTrigger>
-          <TabsTrigger value="requirements" className="text-lg">必要人数設定</TabsTrigger>
-          <TabsTrigger value="result" className="text-lg">シフト生成結果</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 h-auto sm:h-12 bg-slate-100 p-1">
+          <TabsTrigger value="staff" className="text-xs sm:text-lg py-2">従業員登録</TabsTrigger>
+          <TabsTrigger value="requirements" className="text-xs sm:text-lg py-2">必要人数</TabsTrigger>
+          <TabsTrigger value="result" className="text-xs sm:text-lg py-2">生成結果</TabsTrigger>
         </TabsList>
 
         {/* Staff Tab */}
         <TabsContent value="staff">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                   <CardTitle>スタッフ情報の入力</CardTitle>
                   <CardDescription>名前と勤務可能な時間帯を設定してください。</CardDescription>
               </div>
-              <Button onClick={handleManualSave} disabled={isSaving}>
+              <Button onClick={handleManualSave} disabled={isSaving} className="w-full sm:w-auto">
                   <Save className="mr-2 h-4 w-4" /> 
                   {isSaving ? "保存中..." : "設定を保存"}
               </Button>
@@ -421,9 +421,9 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
                   <div className="space-y-4">
                     <h4 className="text-sm font-medium text-muted-foreground">勤務可能時間 (0:00 - 24:00)</h4>
                     {DAYS.map((day, dayIndex) => (
-                      <div key={dayIndex} className="grid grid-cols-12 gap-4 items-center">
-                        <div className="col-span-1 text-sm font-bold text-center">{day}</div>
-                        <div className="col-span-9">
+                      <div key={dayIndex} className="flex flex-col space-y-2 sm:space-y-0 sm:grid sm:grid-cols-12 sm:gap-4 items-center border-b sm:border-0 pb-4 sm:pb-0">
+                        <div className="w-full sm:col-span-1 text-sm font-bold text-left sm:text-center">{day}曜日</div>
+                        <div className="w-full sm:col-span-8">
                           <Slider
                             defaultValue={[staff.availabilities[dayIndex].start, staff.availabilities[dayIndex].end]}
                             value={[staff.availabilities[dayIndex].start, staff.availabilities[dayIndex].end]}
@@ -435,7 +435,7 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
                             className="py-2"
                           />
                         </div>
-                        <div className="col-span-2 text-xs text-right">
+                        <div className="w-full sm:col-span-3 text-xs text-right text-muted-foreground">
                           {staff.availabilities[dayIndex].start}:00 - {staff.availabilities[dayIndex].end}:00
                         </div>
                       </div>
@@ -459,12 +459,12 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
         {/* Requirements Tab */}
         <TabsContent value="requirements">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                   <CardTitle>必要人数の設定</CardTitle>
                   <CardDescription>各曜日の時間帯ごとに必要なスタッフの人数を指定してください。</CardDescription>
               </div>
-              <Button onClick={handleManualSave} disabled={isSaving}>
+              <Button onClick={handleManualSave} disabled={isSaving} className="w-full sm:w-auto">
                   <Save className="mr-2 h-4 w-4" /> 
                   {isSaving ? "保存中..." : "設定を保存"}
               </Button>
@@ -475,9 +475,9 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
                     <div className="flex items-center justify-between mb-2">
                        <span className="font-bold text-lg">{DAYS[req.dayOfWeek]}曜日</span>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                       <div>
-                          <Label className="mb-2 block">時間帯 ({req.start}:00 - {req.end}:00)</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                       <div className="space-y-4">
+                          <Label className="block">時間帯 ({req.start}:00 - {req.end}:00)</Label>
                           <Slider
                              value={[req.start, req.end]}
                              min={0}
@@ -488,16 +488,18 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
                                 updateRequirement(req.id, "start", val[0]);
                                 updateRequirement(req.id, "end", val[1]);
                              }}
+                             className="py-2"
                           />
                        </div>
-                       <div>
-                          <Label className="mb-2 block">必要人数: {req.count}人</Label>
+                       <div className="space-y-4">
+                          <Label className="block">必要人数: {req.count}人</Label>
                           <Slider
                              value={[req.count]}
                              min={0}
                              max={10}
                              step={1}
                              onValueChange={(val) => updateRequirement(req.id, "count", val[0])}
+                             className="py-2"
                           />
                        </div>
                     </div>
@@ -507,11 +509,11 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
                  ※現在は各曜日1つの設定のみサポートされています。
               </div>
             </CardContent>
-             <CardFooter className="flex justify-between">
-              <Button variant="outline" onClick={() => setActiveTab("staff")}>
+             <CardFooter className="flex flex-col sm:flex-row justify-between gap-4">
+              <Button variant="outline" onClick={() => setActiveTab("staff")} className="w-full sm:w-auto">
                 戻る
               </Button>
-              <Button onClick={generateShift} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg">
+              <Button onClick={generateShift} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white shadow-lg">
                 シフトを自動生成する（保存して生成）
               </Button>
             </CardFooter>
@@ -521,12 +523,12 @@ export default function ShiftScheduler({ boardId }: { boardId: string }) {
         {/* Result Tab */}
         <TabsContent value="result">
            <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                  <CardTitle>シフト生成結果</CardTitle>
                  <CardDescription>生成された週間シフト表です。</CardDescription>
               </div>
-              <Button onClick={() => window.print()} variant="outline">
+              <Button onClick={() => window.print()} variant="outline" className="w-full sm:w-auto">
                  印刷 / PDF保存
               </Button>
             </CardHeader>
